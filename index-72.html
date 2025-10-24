@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculateur Règle de 72</title>
+    <style>
+        /* Variables CSS pour les couleurs */
+        :root {
+            --vert-principal: rgb(78, 122, 81);
+            --vert-pale: rgb(116, 150, 112);
+            --bleu-moyen: rgb(165, 207, 227);
+            --vert-gris-fonce: rgb(0, 34, 28);
+            --vert-eau: rgb(1, 132, 118);
+            --bleu-hiver: rgb(231, 246, 252);
+            --blanc: rgb(255, 255, 255);
+            --noir: rgb(0, 0, 0);
+        }
+
+        /* Reset et styles de base */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--blanc);
+            color: var(--vert-gris-fonce);
+            line-height: 1.6;
+            padding: 20px;
+        }
+
+        /* Container principal */
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* Section description */
+        .description {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 30px;
+            background-color: var(--bleu-hiver);
+            border-radius: 12px;
+            border: 2px solid var(--vert-eau);
+        }
+
+        .description p {
+            font-size: 18px;
+            margin-bottom: 15px;
+            color: var(--vert-gris-fonce);
+        }
+
+        .description .formule {
+            font-weight: bold;
+            color: var(--vert-principal);
+            font-size: 16px;
+            background-color: var(--blanc);
+            padding: 10px;
+            border-radius: 8px;
+            margin: 10px 0;
+            display: inline-block;
+        }
+
+        /* Section calculateurs */
+        .calculateurs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 50px;
+        }
+
+        .calculateur {
+            background-color: var(--blanc);
+            border: 2px solid var(--vert-pale);
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .calculateur:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+        }
+
+        .calculateur h3 {
+            color: var(--vert-principal);
+            font-size: 20px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: var(--vert-gris-fonce);
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid var(--vert-principal);
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s ease;
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: var(--vert-eau);
+            box-shadow: 0 0 0 3px rgba(1, 132, 118, 0.2);
+        }
+
+        .btn-calculer {
+            width: 100%;
+            background-color: var(--vert-principal);
+            color: var(--blanc);
+            border: none;
+            padding: 15px;
+            font-size: 16px;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+            margin-bottom: 20px;
+        }
+
+        .btn-calculer:hover {
+            background-color: rgb(65, 102, 68);
+        }
+
+        .resultat {
+            background-color: var(--bleu-hiver);
+            border: 2px solid var(--vert-eau);
+            border-radius: 8px;
+            padding: 20px;
+            text-align: center;
+            min-height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transform: translateY(10px);
+            transition: all 0.3s ease;
+        }
+
+        .resultat.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .resultat-texte {
+            font-size: 24px;
+            font-weight: bold;
+            color: var(--vert-principal);
+        }
+
+        .resultat-formule {
+            font-size: 14px;
+            color: var(--vert-gris-fonce);
+            margin-top: 8px;
+        }
+
+        .erreur {
+            color: #d32f2f;
+            font-size: 14px;
+            margin-top: 5px;
+        }
+
+        /* Tableau d'exemples */
+        .exemples {
+            margin-bottom: 50px;
+        }
+
+        .exemples h3 {
+            color: var(--vert-principal);
+            font-size: 24px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .tableau-exemples {
+            width: 100%;
+            border-collapse: collapse;
+            background-color: var(--blanc);
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .tableau-exemples th {
+            background-color: var(--vert-pale);
+            color: var(--blanc);
+            padding: 15px;
+            font-weight: bold;
+            text-align: center;
+        }
+
+        .tableau-exemples td {
+            padding: 12px 15px;
+            text-align: center;
+            border-bottom: 1px solid rgba(116, 150, 112, 0.2);
+        }
+
+        .tableau-exemples tr:nth-child(even) {
+            background-color: rgba(231, 246, 252, 0.5);
+        }
+
+        .tableau-exemples tr:hover {
+            background-color: var(--bleu-hiver);
+        }
+
+        /* Section informative */
+        .information {
+            background-color: var(--blanc);
+            border: 2px solid var(--vert-pale);
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .information h3 {
+            color: var(--vert-principal);
+            font-size: 24px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .information h4 {
+            color: var(--vert-eau);
+            font-size: 18px;
+            margin: 20px 0 10px 0;
+        }
+
+        .information p {
+            margin-bottom: 15px;
+            text-align: justify;
+        }
+
+        .information ul {
+            margin-left: 20px;
+            margin-bottom: 15px;
+        }
+
+        .information li {
+            margin-bottom: 8px;
+        }
+
+        .origine {
+            background-color: var(--bleu-hiver);
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+            border-left: 4px solid var(--vert-eau);
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .calculateurs {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+
+            .container {
+                padding: 0 10px;
+            }
+
+            .description,
+            .calculateur,
+            .information {
+                padding: 20px;
+            }
+
+            .description p {
+                font-size: 16px;
+            }
+
+            .calculateur h3 {
+                font-size: 18px;
+            }
+
+            .resultat-texte {
+                font-size: 20px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            body {
+                padding: 10px;
+            }
+
+            .tableau-exemples {
+                font-size: 14px;
+            }
+
+            .tableau-exemples th,
+            .tableau-exemples td {
+                padding: 8px 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Section Description -->
+        <div class="description">
+            <p>La règle de 72 est une formule simplifiée permettant d'estimer le temps nécessaire pour qu'un investissement double de valeur.</p>
+            <div class="formule">Temps (années) = 72 ÷ Taux de rendement annuel (%)</div>
+            <div class="formule">Taux requis (%) = 72 ÷ Nombre d'années</div>
+        </div>
+
+        <!-- Calculateurs -->
+        <div class="calculateurs">
+            <!-- Calculateur 1: Temps pour doubler -->
+            <div class="calculateur">
+                <h3>Temps pour doubler votre investissement</h3>
+                <div class="input-group">
+                    <label for="tauxRendement">Taux de rendement annuel (%):</label>
+                    <input type="number" id="tauxRendement" step="0.1" min="0.1" placeholder="Ex: 7.5">
+                    <div class="erreur" id="erreurTaux"></div>
+                </div>
+                <button class="btn-calculer" onclick="calculerTemps()">Calculer</button>
+                <div class="resultat" id="resultatTemps">
+                    <div>
+                        <div class="resultat-texte" id="texteTemps">Saisissez un taux de rendement</div>
+                        <div class="resultat-formule" id="formuleTemps"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Calculateur 2: Taux requis -->
+            <div class="calculateur">
+                <h3>Taux requis pour doubler en X années</h3>
+                <div class="input-group">
+                    <label for="nombreAnnees">Nombre d'années souhaité:</label>
+                    <input type="number" id="nombreAnnees" step="1" min="1" placeholder="Ex: 10">
+                    <div class="erreur" id="erreurAnnees"></div>
+                </div>
+                <button class="btn-calculer" onclick="calculerTaux()">Calculer</button>
+                <div class="resultat" id="resultatTaux">
+                    <div>
+                        <div class="resultat-texte" id="texteTaux">Saisissez un nombre d'années</div>
+                        <div class="resultat-formule" id="formuleTaux"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tableau d'exemples -->
+        <div class="exemples">
+            <h3>Exemples pratiques</h3>
+            <table class="tableau-exemples">
+                <thead>
+                    <tr>
+                        <th>Taux de rendement</th>
+                        <th>Temps pour doubler</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>3%</td>
+                        <td>24 ans</td>
+                    </tr>
+                    <tr>
+                        <td>6%</td>
+                        <td>12 ans</td>
+                    </tr>
+                    <tr>
+                        <td>8%</td>
+                        <td>9 ans</td>
+                    </tr>
+                    <tr>
+                        <td>9%</td>
+                        <td>8 ans</td>
+                    </tr>
+                    <tr>
+                        <td>12%</td>
+                        <td>6 ans</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Section informative -->
+        <div class="information">
+            <h3>À propos de la règle de 72</h3>
+            
+            <div class="origine">
+                <h4>Origine historique</h4>
+                <p>Cette règle fut développée par le mathématicien italien <strong>Luca Pacioli</strong> en <strong>1494</strong> dans son ouvrage "Summa de Arithmetica". Elle constitue l'une des premières méthodes de calcul financier simplifié.</p>
+            </div>
+
+            <h4>Applications pratiques</h4>
+            <ul>
+                <li>Estimer la croissance d'un investissement</li>
+                <li>Comparer différentes stratégies d'investissement</li>
+                <li>Planifier les objectifs financiers à long terme</li>
+                <li>Comprendre l'impact des taux de rendement sur le patrimoine</li>
+            </ul>
+
+            <h4>Précision de la règle</h4>
+            <p>La règle de 72 offre une <strong>meilleure précision pour les taux compris entre 5% et 10%</strong>. Pour des taux très élevés ou très faibles, l'approximation devient moins fiable, mais reste utile pour une estimation rapide.</p>
+
+            <p>Cette méthode simple permet aux investisseurs de prendre des décisions éclairées sans avoir recours à des calculs complexes impliquant les logarithmes.</p>
+        </div>
+    </div>
+
+    <script>
+        // Fonction pour calculer le temps de doublement
+        function calculerTemps() {
+            const taux = document.getElementById('tauxRendement').value;
+            const erreurTaux = document.getElementById('erreurTaux');
+            const resultatTemps = document.getElementById('resultatTemps');
+            const texteTemps = document.getElementById('texteTemps');
+            const formuleTemps = document.getElementById('formuleTemps');
+
+            // Réinitialiser les erreurs
+            erreurTaux.textContent = '';
+            
+            // Validation
+            if (!taux || taux <= 0) {
+                erreurTaux.textContent = 'Veuillez saisir un taux de rendement valide (supérieur à 0)';
+                return;
+            }
+
+            if (taux > 100) {
+                erreurTaux.textContent = 'Le taux semble très élevé. Êtes-vous sûr qu\'il est en pourcentage ?';
+                return;
+            }
+
+            // Calcul
+            const temps = (72 / parseFloat(taux)).toFixed(2);
+            
+            // Affichage du résultat
+            texteTemps.textContent = `${temps} années`;
+            formuleTemps.textContent = `72 ÷ ${taux}% = ${temps} ans`;
+            
+            // Animation d'apparition
+            resultatTemps.classList.remove('visible');
+            setTimeout(() => {
+                resultatTemps.classList.add('visible');
+            }, 100);
+        }
+
+        // Fonction pour calculer le taux requis
+        function calculerTaux() {
+            const annees = document.getElementById('nombreAnnees').value;
+            const erreurAnnees = document.getElementById('erreurAnnees');
+            const resultatTaux = document.getElementById('resultatTaux');
+            const texteTaux = document.getElementById('texteTaux');
+            const formuleTaux = document.getElementById('formuleTaux');
+
+            // Réinitialiser les erreurs
+            erreurAnnees.textContent = '';
+            
+            // Validation
+            if (!annees || annees <= 0) {
+                erreurAnnees.textContent = 'Veuillez saisir un nombre d\'années valide (supérieur à 0)';
+                return;
+            }
+
+            if (annees > 100) {
+                erreurAnnees.textContent = 'Le nombre d\'années semble très élevé pour un investissement.';
+                return;
+            }
+
+            // Calcul
+            const tauxRequis = (72 / parseFloat(annees)).toFixed(2);
+            
+            // Affichage du résultat
+            texteTaux.textContent = `${tauxRequis}%`;
+            formuleTaux.textContent = `72 ÷ ${annees} ans = ${tauxRequis}%`;
+            
+            // Animation d'apparition
+            resultatTaux.classList.remove('visible');
+            setTimeout(() => {
+                resultatTaux.classList.add('visible');
+            }, 100);
+        }
+
+        // Permettre le calcul avec la touche Entrée
+        document.getElementById('tauxRendement').addEventListener('keypress', function(event) {
+            if (event.key === 'Enter') {
+                calculerTemps();
+            }
+        });
+
+        document.getElementById('nombreAnnees').addEventListener('keypress', function(event) {
+            if (event.key === 'Enter') {
+                calculerTaux();
+            }
+        });
+
+        // Initialisation de l'affichage des résultats
+        document.addEventListener('DOMContentLoaded', function() {
+            document.getElementById('resultatTemps').classList.add('visible');
+            document.getElementById('resultatTaux').classList.add('visible');
+        });
+    </script>
+</body>
+</html>
